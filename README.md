@@ -162,9 +162,8 @@ it supports the new version.
 
 See the [host config](test/base/app1/site.config.json) and
 [registry fixture](test/base/registry-server/registry/app1-registry.json).
-The [basic example](examples/basic/app1/site.config.json) uses JSONP, which
-loads a JavaScript callback with `registryType: "jsonp"` instead of fetching
-raw JSON.
+The [basic example](examples/basic/app1/site.config.json) uses
+`registryType: "jsonp"` and serves JavaScript that calls the registry callback.
 
 ## Usage in SharedWorker
 
