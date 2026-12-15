@@ -109,6 +109,62 @@ const App2 = useApp({
 
 4. You can bootstrap `app1` and `app2` projects with RC MFE.
 
+## Use a custom registry
+
+A custom registry maps dependency names to remote entry URLs and versions.
+If your remote is available at `http://localhost:4002/remoteEntry.js`, save
+this as `registry/app1-registry.json`.
+
+```json
+{
+  "@base/app2": {
+    "entry": "http://localhost:4002/remoteEntry.js?remote=true",
+    "version": "1.0.1"
+  }
+}
+```
+
+Serve the directory on port 4000. Enable CORS for the host app's origin
+when the registry is served from a different origin.
+
+```sh
+npx http-server@14.1.1 registry --cors -p 4000
+```
+
+Add these fields to the host app's `site.config.json`, keeping its other
+settings. The dependency name must match the key in the registry response.
+
+```json
+{
+  "name": "@base/app1",
+  "registry": "http://localhost:4000/app1-registry.json",
+  "registryType": "fetch",
+  "registryAutoFetch": true,
+  "dependencies": {
+    "@base/app2": {
+      "entry": "http://localhost:4002/remoteEntry.js",
+      "version": ">1.0.0"
+    }
+  }
+}
+```
+
+The dependency's `entry` is the fallback URL, and its `version` is the
+accepted range. With automatic fetching enabled, the host uses a compatible
+cached registry entry or the fallback while fetching the registry in the
+background. After the new compatible entry has been cached, reload the host
+to load it.
+
+To publish an update, deploy the new remote entry and its chunks first, then
+update the registry JSON with its URL and version. Keep the version within
+the host's supported range, or update the range and rebuild the host once
+it supports the new version.
+
+See the [host config](test/base/app1/site.config.json) and
+[registry fixture](test/base/registry-server/registry/app1-registry.json).
+The [basic example](examples/basic/app1/site.config.json) uses
+`registryType: "jsonp"` and serves JavaScript that calls the registry callback.
+
 ## Usage in SharedWorker
 
 1. Use SharedWorker in host application with `getWorkerName`
